@@ -75,25 +75,7 @@ load_from_dir() {
         echo "no key directory: $keydir" >&2
         exit 1
     }
-    found=0
-    for key in "$keydir"/*; do
-        [ -f "$key" ] || continue
-        case "$key" in
-            *.pub|*.ssh-add-option) continue ;;
-        esac
-        grep -q -- "PRIVATE KEY-----" "$key" 2>/dev/null || continue
-        found=1
-        opts=""
-        if [ -r "${key}.ssh-add-option" ]; then
-            opts=$(cat -- "${key}.ssh-add-option")
-        fi
-        # shellcheck disable=SC2086
-        SSH_AUTH_SOCK="$sock" ssh-add $opts -- "$key"
-    done
-    [ "$found" = 1 ] || {
-        echo "no keys found in $keydir" >&2
-        exit 1
-    }
+    SSH_AUTH_SOCK="$sock" /usr/lib/split-ssh/load-keys "$keydir"
 }
 
 case "$cmd" in

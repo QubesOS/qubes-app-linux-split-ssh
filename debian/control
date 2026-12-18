@@ -12,6 +12,7 @@ Architecture: all
 Depends:
  socat,
  openssh-client,
+ python3,
  qubes-core-agent,
  ${misc:Depends}
 Description: The Qubes service for secure ssh-agent separation

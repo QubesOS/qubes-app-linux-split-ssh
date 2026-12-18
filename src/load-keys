@@ -1,0 +1,64 @@
+#!/usr/bin/python3
+# Load the keys in <keydir> into the agent at SSH_AUTH_SOCK with the options
+# from <key>.ssh-add-option; a key whose option file can't be read is skipped.
+
+import argparse
+import errno
+import glob
+import os
+import subprocess
+import sys
+
+
+def is_private_key(path: str) -> bool:
+    if path.endswith((".pub", ".ssh-add-option")) or not os.path.isfile(path):
+        return False
+    try:
+        with open(path, "rb") as f:
+            return b"PRIVATE KEY-----" in f.read()
+    except OSError:
+        return False
+
+
+def read_options(path: str) -> list[bytes]:
+    try:
+        os.lstat(path)
+    except FileNotFoundError:
+        return []
+    with open(path, "rb") as f:
+        options = f.read().split()
+    if any(b"\0" in option for option in options):
+        raise OSError(errno.EINVAL, "embedded null byte", path)
+    return options
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--ignore-errors",
+        action="store_true",
+        help="report a key that fails to load and go on with the others",
+    )
+    parser.add_argument("keydir")
+    args = parser.parse_args()
+    found = False
+    for key in sorted(glob.glob(os.path.join(glob.escape(args.keydir), "*"))):
+        if not is_private_key(key):
+            continue
+        found = True
+        try:
+            options = read_options(key + ".ssh-add-option")
+            ret = subprocess.call(["ssh-add", *options, "--", key])
+        except OSError as e:
+            print("{}: {}".format(e.filename, e.strerror), file=sys.stderr)
+            ret = 1
+        if ret != 0 and not args.ignore_errors:
+            return ret
+    if not found:
+        print("no keys found in {}".format(args.keydir), file=sys.stderr)
+        return 0 if args.ignore_errors else 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

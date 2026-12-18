@@ -34,19 +34,7 @@ while [ ! -S "$SOCK" ] && [ $i -lt 20 ]; do
     i=$((i + 1))
 done
 
-for key in "$KEYDIR"/*; do
-    [ -f "$key" ] || continue
-    case "$key" in
-        *.pub|*.ssh-add-option) continue ;;
-    esac
-    grep -q -- "PRIVATE KEY-----" "$key" || continue
-    opts=""
-    if [ -r "${key}.ssh-add-option" ]; then
-        opts=$(cat -- "${key}.ssh-add-option")
-    fi
-    # shellcheck disable=SC2086
-    runuser -u "$USER" -- env SSH_AUTH_SOCK="$SOCK" ssh-add $opts "$key" \
-        2>/dev/null || true
-done
+runuser -u "$USER" -- env SSH_AUTH_SOCK="$SOCK" \
+    /usr/lib/split-ssh/load-keys --ignore-errors "$KEYDIR"
 
 wait "$AGENT_PID"
