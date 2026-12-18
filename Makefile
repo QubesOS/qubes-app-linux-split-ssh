@@ -25,7 +25,7 @@ build:
 
 install-vm-common:
 	install -d $(DESTDIR)$(LIBDIR)/split-ssh
-	install -m 0755 -t $(DESTDIR)$(LIBDIR)/split-ssh src/start-agent src/start-forwarder
+	install -m 0755 -t $(DESTDIR)$(LIBDIR)/split-ssh src/start-agent src/start-forwarder src/load-keys
 	install -D -m 0755 src/split-ssh $(DESTDIR)/usr/bin/split-ssh
 	install -D -m 0755 qubes-rpc/qubes.SshAgent $(DESTDIR)/etc/qubes-rpc/qubes.SshAgent
 	install -D -m 0644 src/qubes-ssh.sh $(DESTDIR)/etc/profile.d/qubes-ssh.sh

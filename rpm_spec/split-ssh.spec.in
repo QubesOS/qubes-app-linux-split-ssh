@@ -39,6 +39,7 @@ BuildRequires:	make
 
 Requires:	socat
 Requires:	openssh-clients
+Requires:	python3
 Requires:	qubes-core-agent-qrexec
 
 Source0: %{name}-%{version}.tar.gz
@@ -68,6 +69,7 @@ rm -rf $RPM_BUILD_ROOT
 %dir /usr/lib/split-ssh
 /usr/lib/split-ssh/start-agent
 /usr/lib/split-ssh/start-forwarder
+/usr/lib/split-ssh/load-keys
 /usr/bin/split-ssh
 /etc/qubes-rpc/qubes.SshAgent
 /etc/profile.d/qubes-ssh.sh
